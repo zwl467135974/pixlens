@@ -41,6 +41,8 @@ psd-codec = { path = "../crates/psd-codec" }
 kamadak-exif = "0.5"
 # 壁纸：前端导出 PNG 的 base64 传输解码
 base64 = "0.22"
+# 自动更新：极小 blocking HTTP 客户端（Gitee API 检查 + 安装包流式下载；schannel 系统证书，包体增量最小）
+ureq = { version = "2", default-features = false, features = ["native-tls"] }
 # 视频首帧提取：Media Foundation（版本对齐依赖树已有的 windows 0.61，避免重复编译）
 [target.'cfg(windows)'.dependencies]
 windows = { version = "0.61", features = [

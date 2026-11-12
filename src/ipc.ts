@@ -51,6 +51,8 @@ export interface AppSettings {
   thumbHintShown?: boolean;
   /** 上次工作集（合并浏览的文件夹列表，启动按序恢复） */
   lastFolders?: string[];
+  /** 启动时自动检查更新（默认关——联网须用户授权） */
+  autoCheckUpdate: boolean;
 }
 
 export interface RenamePair {
@@ -125,6 +127,15 @@ export interface MediaDate {
   iso: string;
 }
 
+/** 自动更新检查结果（latest=null 表示已是最新） */
+export interface UpdateCheck {
+  current: string;
+  latest: string | null;
+  notes: string | null;
+  downloadUrl: string | null;
+  size: number | null;
+}
+
 export const ipc = {
   scanFolder: (path: string) => invoke<ScanResult>("scan_folder", { path }),
   getBenchConfig: () => invoke<BenchConfig | null>("get_bench_config"),
@@ -159,6 +170,11 @@ export const ipc = {
   rememberTileSize: (size: number) => invoke<void>("remember_tile_size", { size }),
   setWatchFolders: (paths: string[]) => invoke<void>("set_watch_folders", { paths }),
   rememberWorkset: (paths: string[]) => invoke<void>("remember_workset", { paths }),
+  appVersion: () => invoke<string>("app_version"),
+  checkUpdate: () => invoke<UpdateCheck>("check_update"),
+  downloadUpdate: (url: string, size: number, version: string) =>
+    invoke<string>("download_update", { url, size, version }),
+  installUpdate: (path: string) => invoke<void>("install_update", { path }),
   setWallpaper: (pngB64: string) => invoke<void>("set_wallpaper", { pngB64 }),
   benchMemory: () => invoke<number>("bench_memory"),
 };

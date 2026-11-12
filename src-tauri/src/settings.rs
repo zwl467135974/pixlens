@@ -28,6 +28,8 @@ pub struct Settings {
     pub tile_size: u32,
     /// 用户在 PixLens 内为文件夹选的排序（freshest-wins 与 Explorer 记忆合并）
     pub folder_sorts: std::collections::HashMap<String, crate::folderview::FolderSortMem>,
+    /// 启动时自动检查更新（默认关——项目主打纯本地不联网，联网须用户授权）
+    pub auto_check_update: bool,
 }
 
 impl Default for Settings {
@@ -42,6 +44,7 @@ impl Default for Settings {
             thumb_hint_shown: false,
             tile_size: 160,
             folder_sorts: std::collections::HashMap::new(),
+            auto_check_update: false,
         }
     }
 }
@@ -170,6 +173,7 @@ pub fn set_settings(app: tauri::AppHandle, state: tauri::State<crate::AppState>,
     merged.cache_limit_mb = settings.cache_limit_mb;
     merged.default_sort = settings.default_sort;
     merged.theme = settings.theme;
+    merged.auto_check_update = settings.auto_check_update;
     // tile_size 不在此处合并：单一写入口是 remember_tile_size（避免旧值覆盖滚轮/滑块的修改）
     let limit = merged.cache_limit_mb as u64 * 1024 * 1024;
     state.thumb.max_cache_bytes.store(limit, Ordering::Relaxed);

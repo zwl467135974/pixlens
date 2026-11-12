@@ -515,11 +515,30 @@ function showThumbHintOnce(settings: AppSettings | null): void {
   });
 }
 
+/** 启动自动检查发现新版本时的右下角提示（点击直达更新详情） */
+function showUpdateToast(version: string): void {
+  const el = document.createElement("div");
+  el.className = "thumb-hint";
+  el.innerHTML =
+    `<div class='thumb-hint-body'><b>发现新版本 v${version}</b> —— ` +
+    `<button class='thumb-hint-ok'>查看更新</button></div>`;
+  document.body.appendChild(el);
+  requestAnimationFrame(() => el.classList.add("show"));
+  const dismiss = (): void => {
+    el.classList.remove("show");
+    window.setTimeout(() => el.remove(), 400);
+  };
+  el.querySelector(".thumb-hint-ok")?.addEventListener("click", () => {
+    dismiss();
+    void settingsPanel.openWithUpdateCheck();
+  });
+  window.setTimeout(dismiss, 15000);
+}
+
 async function boot(): Promise<void> {
   wireUi();
   // 启动即应用设置（主题 / 默认排序）
-  let bootSettings: AppSettings | null = null;
-  try {
+  let bootSettings: AppSettings | null = null;  try {
     bootSettings = await ipc.getSettings();
     applySettings(bootSettings);
   } catch {
@@ -546,6 +565,17 @@ async function boot(): Promise<void> {
   }
   // 正常模式：一次性提示 Explorer 缓存特性（横幅，不阻塞）
   showThumbHintOnce(bootSettings);
+  // 启动自动检查更新（默认关——项目主打纯本地不联网，开关在设置里，联网须用户授权）
+  if (bootSettings?.autoCheckUpdate) {
+    void (async () => {
+      try {
+        const r = await ipc.checkUpdate();
+        if (r.latest) showUpdateToast(r.latest);
+      } catch {
+        /* 静默失败：不打扰浏览 */
+      }
+    })();
+  }
   // 双击关联文件启动：打开所在文件夹并直接进入查看器
   const launch = await ipc.getLaunchFile();
   if (launch) {

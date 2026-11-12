@@ -8,6 +8,7 @@ mod batch;
 mod scan;
 mod settings;
 mod thumb;
+mod update;
 mod viewer;
 mod window_state;
 
@@ -402,6 +403,10 @@ pub fn run() {
             folderview::get_folder_sort,
             folderview::get_type_name,
             media_date::get_media_dates,
+            update::app_version,
+            update::check_update,
+            update::download_update,
+            update::install_update,
             get_bench_config,
             get_launch_file,
             path_is_dir,
